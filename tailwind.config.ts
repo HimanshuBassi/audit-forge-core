@@ -18,6 +18,10 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				mono: 'var(--font-mono)',
+				sans: 'var(--font-sans)',
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -51,6 +55,15 @@ export default {
 				card: {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
+				},
+				terminal: 'hsl(var(--terminal))',
+				'terminal-foreground': 'hsl(var(--terminal-foreground))',
+				'grid-line': 'hsl(var(--grid-line))',
+				status: {
+					critical: 'hsl(var(--status-critical))',
+					warning: 'hsl(var(--status-warning))',
+					safe: 'hsl(var(--status-safe))',
+					neutral: 'hsl(var(--status-neutral))'
 				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
