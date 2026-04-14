@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Eye, EyeOff, Scan, AlertCircle, CheckCircle2, XCircle } from "lucide-react";
+import { Eye, EyeOff, Scan, AlertCircle, CheckCircle2, XCircle, Lightbulb, ShieldCheck, ShieldAlert } from "lucide-react";
 
 interface AuditResult {
   score: number;
@@ -87,13 +87,46 @@ export const PasswordAuditCard = ({ onAuditComplete }: PasswordAuditCardProps) =
     else if (seconds < 31536000) estimatedCrackTime = `${Math.round(seconds / 86400)} days`;
     else estimatedCrackTime = `${Math.round(seconds / 31536000)} years`;
     
-    // Add suggestions
-    if (pwd.length < 12) suggestions.push("Use at least 12 characters");
-    if (!/[a-z]/.test(pwd)) suggestions.push("Include lowercase letters");
-    if (!/[A-Z]/.test(pwd)) suggestions.push("Include uppercase letters");
-    if (!/[0-9]/.test(pwd)) suggestions.push("Include numbers");
-    if (!/[^a-zA-Z0-9]/.test(pwd)) suggestions.push("Include special characters");
-    if (score < 70) suggestions.push("Consider using a passphrase");
+    // Add detailed, actionable suggestions
+    if (pwd.length < 8) {
+      suggestions.push("Add more characters — aim for at least 12 for strong security");
+    } else if (pwd.length < 12) {
+      suggestions.push(`Add ${12 - pwd.length} more character${12 - pwd.length === 1 ? '' : 's'} to reach the recommended minimum of 12`);
+    } else if (pwd.length < 16) {
+      suggestions.push("Consider extending to 16+ characters for maximum security");
+    }
+
+    if (!/[a-z]/.test(pwd) && !/[A-Z]/.test(pwd)) {
+      suggestions.push("Mix in both uppercase and lowercase letters (e.g. aBcDeF)");
+    } else if (!/[a-z]/.test(pwd)) {
+      suggestions.push("Add lowercase letters to increase character variety");
+    } else if (!/[A-Z]/.test(pwd)) {
+      suggestions.push("Add uppercase letters — capitalize a few letters throughout");
+    }
+
+    if (!/[0-9]/.test(pwd)) {
+      suggestions.push("Sprinkle in some numbers (avoid obvious ones like 123)");
+    }
+
+    if (!/[^a-zA-Z0-9]/.test(pwd)) {
+      suggestions.push("Include special symbols like !@#$%^&* to boost strength");
+    }
+
+    if (/(.)\1{2,}/.test(pwd)) {
+      suggestions.push("Avoid repeating the same character three or more times in a row");
+    }
+
+    if (/123|abc|qwerty|password/i.test(pwd)) {
+      suggestions.push("Remove common sequences like '123', 'abc', or 'qwerty'");
+    }
+
+    if (commonWords.some(word => pwd.toLowerCase().includes(word))) {
+      suggestions.push("Avoid dictionary words — try a random passphrase instead");
+    }
+
+    if (score < 70 && suggestions.length === 0) {
+      suggestions.push("Consider using a random passphrase of 4+ unrelated words");
+    }
     
     return { score, verdict, entropy, estimatedCrackTime, issues, suggestions };
   };
@@ -197,13 +230,48 @@ export const PasswordAuditCard = ({ onAuditComplete }: PasswordAuditCardProps) =
             </div>
             
             {result.issues.length > 0 && (
-              <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Issues:</span>
-                {result.issues.slice(0, 2).map((issue, i) => (
-                  <Badge key={i} variant="destructive" className="text-xs font-mono mr-1">
-                    {issue}
-                  </Badge>
-                ))}
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <ShieldAlert className="h-3.5 w-3.5 text-status-critical" />
+                  <span className="text-xs font-mono text-muted-foreground">ISSUES FOUND</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {result.issues.map((issue, i) => (
+                    <Badge key={i} variant="destructive" className="text-xs font-mono">
+                      {issue}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {result.suggestions.length > 0 && (
+              <div className="space-y-2 pt-2 border-t border-border">
+                <div className="flex items-center gap-1.5">
+                  <Lightbulb className="h-3.5 w-3.5 text-accent" />
+                  <span className="text-xs font-mono text-muted-foreground">HOW TO IMPROVE</span>
+                </div>
+                <ul className="space-y-1.5">
+                  {result.suggestions.map((suggestion, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs">
+                      <span className="mt-0.5 h-1.5 w-1.5 rounded-full bg-accent shrink-0" />
+                      <span className="text-foreground/80 font-mono">{suggestion}</span>
+                    </li>
+                  ))}
+                </ul>
+                {result.verdict === 'EXCELLENT' && (
+                  <div className="flex items-center gap-1.5 pt-1">
+                    <ShieldCheck className="h-3.5 w-3.5 text-status-safe" />
+                    <span className="text-xs font-mono text-status-safe">Password meets all security criteria</span>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {result.suggestions.length === 0 && result.issues.length === 0 && (
+              <div className="flex items-center gap-1.5 pt-2 border-t border-border">
+                <ShieldCheck className="h-3.5 w-3.5 text-status-safe" />
+                <span className="text-xs font-mono text-status-safe">Excellent! No improvements needed</span>
               </div>
             )}
           </div>
